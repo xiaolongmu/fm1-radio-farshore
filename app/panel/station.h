@@ -45,14 +45,15 @@ static void station_face(void)
     ink_box(2,2,116,1,A_WHITE);
     ink_box(2,2,1,116,A_WHITE);
     ink_box(6,6,15,9,S_INK);
-    d_text(10,8,am_band?"AM":"FM",S_GLASS);
+    unsigned band=am_band;
+    d_text(10,8,band?"AM":"FM",S_GLASS);
     if(seeking()) d_text(76,8,seek.direction>0?"SEEK +":"SEEK -",S_RUST);
-    d_text(103,8,am_band?"KHZ":"MHZ",S_INK);
-    scale_number(60,8,am_band?dial:5*dial,am_band?0:2,S_RUST);
+    d_text(103,8,band?"KHZ":"MHZ",S_INK);
+    scale_number(60,8,band?dial:5*dial,band?0:2,S_RUST);
     ink_box(6,17,108,1,S_EDGE);
     ink_box(6,30,108,1,S_INK);
-    int first_label=am_band?15:12;
-    int interval=SCALE_PITCH*(am_band?9:6);
+    int first_label=band?15:12;
+    int interval=SCALE_PITCH*(band?9:6);
     for(int x=SCALE_FIRST;x<=SCALE_LAST;x+=SCALE_PITCH) {
         int major=(x-first_label)%interval==0;
         int len=major?4:2;
@@ -60,16 +61,16 @@ static void station_face(void)
         ink_box(x,103-len,1,len,S_EDGE);
         if(major) {
             int index=(x-first_label)/interval;
-            scale_number(x,20,am_band?600+300*index:88+4*index,0,S_INK);
+            scale_number(x,20,band?600+300*index:88+4*index,0,S_INK);
         }
     }
     for(int i=0;i<6;i++) ink_box(6,35+11*i,108,1,S_RULE);
     ink_box(6,103,108,1,S_INK);
     static const unsigned char rows[2][RX_COUNT]={{3,1,4,0,5,2,4,1},{3,1,4,2}};
-    for(unsigned i=0;i<station_count[am_band];i++) {
-        int t=station_tick(am_band,i), x=station_x(t), y=35+11*rows[am_band][i];
+    for(unsigned i=0;i<station_count[band];i++) {
+        int t=station_tick(band,i), x=station_x(t), y=35+11*rows[band][i];
         ink_box(x-3,y-1,7,3,S_INK);
-        scale_number(x,y+3,am_band?t:t/2,!am_band,S_INK);
+        scale_number(x,y+3,band?t:t/2,!band,S_INK);
     }
     int x=station_x(dial);
     for(int y=18;y<=103;y++) {

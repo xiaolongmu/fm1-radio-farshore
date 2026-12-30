@@ -129,6 +129,28 @@ static void receiver_lights(void)
 #endif
 }
 
+#ifdef PLAT_WEB
+/* The web controls read the actual dial. All tuning still uses panel inputs. */
+/* plat_host.c masks device attributes while including app.c. */
+#pragma push_macro("__attribute__")
+#undef __attribute__
+#define WEB_API __attribute__((used,visibility("default")))
+static uint32_t web_session_seed;
+WEB_API void radio_seed_session(uint32_t seed) { web_session_seed=seed; }
+WEB_API unsigned radio_state(void)
+{
+    return (unsigned)dial | (am_band<<12) | (antenna<<13) | (rx_page<<14);
+}
+WEB_API unsigned radio_count(unsigned band) { return band<2 ? station_count[band] : 0; }
+WEB_API const Station *radio_preset(unsigned band,unsigned i)
+{
+    if(i>=radio_count(band)) return 0;
+    return programme(band,i);
+}
+#undef WEB_API
+#pragma pop_macro("__attribute__")
+#endif
+
 void app_init(void)
 {
     stopped = active = lines_left = 0;
@@ -145,8 +167,12 @@ void app_init(void)
                 if(fm_stations[k].voice==(int)i){ playing_slot=k; break; }
         }
     if(!lang) dry_style=1;
+#ifdef PLAT_WEB
+    radio_seed ^= web_session_seed;
+#else
     radio_seed = 12345;
     if (getenv("RADIO_SEED")) radio_seed = (uint32_t)atoi(getenv("RADIO_SEED"));
+#endif
 #endif
     if (!radio_seed) radio_seed = 1;
     show_entry = 1;
@@ -275,7 +301,8 @@ void app_input_only(void)
             continue;
         }
         if(i==3 && rx_page==RX_VNA){
-            vna_tick=clamp(vna_tick+delta*(am_band?10:4),am_band?531:1750,am_band?1602:2160);
+            unsigned band=am_band;
+            vna_tick=clamp(vna_tick+delta*(band?10:4),band?531:1750,band?1602:2160);
             redraw=1;
             continue;
         }

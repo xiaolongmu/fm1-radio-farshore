@@ -39,7 +39,15 @@ class Fm1 extends AudioWorkletProcessor {
           new DataView(this.mem.buffer).setBigUint64(out, now(), true);
           return 0;
         },
-        fd_write: (fd, iov, n, out) => { new DataView(this.mem.buffer).setUint32(out, 0, true); return 0; },
+        // Discard host diagnostics but acknowledge each byte. Reporting zero
+        // bytes on success makes stdio retry forever on the audio thread.
+        fd_write: (fd, iov, n, out) => {
+          const view = new DataView(this.mem.buffer);
+          let bytes = 0;
+          for (let i = 0; i < n; i++) bytes += view.getUint32(iov + 8*i + 4, true);
+          view.setUint32(out, bytes, true);
+          return 0;
+        },
         proc_exit: () => {},
       };
       const stub = new Proxy(wasi, { get: (t, k) => (k in t ? t[k] : () => 0) });

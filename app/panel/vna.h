@@ -189,7 +189,8 @@ static void vna_footer(vna_point p)
     int swr=(10*(VNA_R+r)+(VNA_R-r)/2)/(VNA_R-r);
     ink_box(6,104,108,1,T_EDGE);
     d_text(6,109,am_band?"AM":"FM",T_MINT);
-    scale_number(26,109,am_band?vna_tick:5*vna_tick,am_band?0:2,T_SHINE);
+    unsigned band=am_band;
+    scale_number(26,109,band?vna_tick:5*vna_tick,band?0:2,T_SHINE);
     d_text(39,109,am_band?"KHZ":"MHZ",T_LIGHT);
     d_text(65,109,"SIM",T_METAL);
     d_text(81,109,"SWR",T_LIGHT);

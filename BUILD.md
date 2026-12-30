@@ -41,9 +41,26 @@ refreshes firmware.json. There is no automatic installation or publication.
 
 ## Browser target
 
-With Emscripten activated, the framework command is
-`python base/tools/build.py app --web`. The output belongs in app/build/emu/.
-The browser build, website and hardware installation flow need separate
-verification. The intended GitHub Pages base path is /fm1-radio-farshore/.
-Before a public release, check the unique firmware ID, musical sources,
-installation and recovery on hardware, and all site links.
+Activate Emscripten (tested with emsdk 7.0.5) and use Python in UTF-8 mode.
+
+~~~sh
+python -X utf8 base/tools/build.py app --web
+python -X utf8 app/web/offline.py
+~~~
+
+Open app/build/Radio-Farshore.html locally, or serve the module build over
+loopback with the following command and visit http://127.0.0.1:8765/.
+
+~~~sh
+python -m http.server 8765 --bind 127.0.0.1 --directory app/build/emu
+~~~
+
+Click the orange power button to enable audio. The receiver directory is
+read from the same station tables as the firmware. The shortcut buttons
+send encoder and key events to the WebAssembly host simulator. The page
+needs no hardware connection. The optional external voice reader is omitted.
+
+The private preview includes development scores. Keep both outputs local.
+Before public deployment, check the firmware ID, musical sources, site
+links, hardware installation and recovery. Serve the web player over HTTPS.
+Do not deploy the compiler object directories under app/build/emu/.

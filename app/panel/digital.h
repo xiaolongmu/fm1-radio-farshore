@@ -87,7 +87,8 @@ static void status_text(int cx,int y,const char *text,int ink)
 static void receiver_status(int top,int label,int value,int rule)
 {
     static const char *const titles[]={"STEP","NR","GAIN","BW"};
-    int step=select_step[am_band][knob[0]]*(am_band?1:50);
+    unsigned band=am_band;
+    int step=select_step[band][knob[0]]*(band?1:50);
     int mhz=step==1000;
     int gain=2*(knob[2]-GAIN_REFERENCE);
     char khz[]="0000KHZ",nr[]="00",db[]="+00DB",bw[]="00";
