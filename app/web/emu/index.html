@@ -594,7 +594,7 @@ function toggleLCD() {
 }
 for (const el of [screenEl, $("zoom"), $("closeLCD")]) el.addEventListener("click", toggleLCD);
 addEventListener("keydown", e => {
-  if (!scope.hidden && e.key === "Escape") {
+  if (scope.getClientRects().length && e.key === "Escape") {
     e.stopPropagation();
     toggleLCD();
   }
@@ -702,6 +702,7 @@ async function switchOn() {
       ready.then(() => { clearTimeout(timer); resolve(); });
     });
     await ac.resume();
+    if (document.getElementById("play-view")?.hidden) await ac.suspend();
     $("start").hidden = true;
     $("zoom").disabled = false;
     screenEl.title = "Click to enlarge the live LCD";

@@ -45,7 +45,7 @@ function mockMidi() {
         };
         request(0,64);
         request(loader?240:224,0);
-        input.id=loader?document.querySelector('#product').textContent:'ota-FM-1_09900';
+        input.id=loader?(document.getElementById('install-view')?.shadowRoot || document).querySelector('#product').textContent:'ota-FM-1_09900';
       }
     }};
     mock.devices.push(input);
@@ -61,6 +61,50 @@ function mockMidi() {
     p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
     await p.addInitScript(mockMidi);
     p.setDefaultTimeout(4000);
+    if (process.argv.includes('--tabs')) {
+      await p.goto(pathToFileURL(path.join(dir,'Radio-Farshore.html')).href);
+      const state = (name, timeout=5000) => p.waitForFunction(n =>
+        document.getElementById('install-view').shadowRoot.getElementById('state').textContent === n, name, {timeout});
+      await state('Ready to connect');
+      await p.click('#go');
+      await p.waitForSelector('body.live');
+      await p.click('#list button:nth-child(6)');
+      await p.waitForFunction(()=>document.getElementById('frequency').textContent.includes('101.4'));
+      const freq = await p.innerText('#frequency');
+      await p.screenshot({path:path.join(dir,'tabs-play.png'),fullPage:true});
+      await p.click('#zoom');
+      await p.click('#install-tab');
+      await p.waitForFunction(()=>node.context.state==='suspended');
+      assert(!await p.isVisible('#scope'));
+      assert.equal(await p.evaluate(()=>mock.requests),0);
+      await p.screenshot({path:path.join(dir,'tabs-install.png'),fullPage:true});
+      await p.evaluate(()=>mock.add('Felucca 3','FM-1_09900'));
+      await p.click('#connect');
+      await state('FM-1 connected');
+      await p.click('#install');
+      await p.click('#cancel');
+      await p.click('#play-tab');
+      await p.waitForFunction(()=>node.context.state==='running');
+      assert.equal(await p.innerText('#frequency'),freq);
+      assert(await p.isVisible('#scope'));
+      await p.keyboard.press('ArrowRight');
+      await p.click('#install');
+      await p.click('#backup');
+      await p.click('#write');
+      assert(await p.isDisabled('#play-tab'));
+      await state('Installation complete',20000);
+      assert(await p.isEnabled('#play-tab'));
+      await p.setViewportSize({width:390,height:844});
+      await p.reload();
+      await state('Ready to connect');
+      assert(await p.isVisible('#connect'));
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await p.click('#play-tab');
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      assert.deepEqual(errors,[]);
+      console.log('PASS: tabs, audio, preset, LCD, mock install lock, mobile, deep link');
+      return;
+    }
     const open = async () => {
       await p.goto(pathToFileURL(file).href);
       await p.waitForFunction(()=>document.querySelector('#state').textContent==='Ready to connect');

@@ -1,0 +1,14 @@
+<style>
+#views {display:flex;gap:3px;margin-left:auto;background:#ddd9ce;border:1px solid #ccc6b8;padding:4px;border-radius:10px}
+#views button {border:0;border-radius:6px;background:transparent;min-width:100px;padding:11px 18px;font:bold 15px Arial,sans-serif}
+#views button:hover {background:#ffffff66}
+#views button[aria-selected=true] {background:#a73e1e;color:white;box-shadow:0 1px 3px #49210c40}
+#views button:disabled {opacity:.5;cursor:wait}
+#views button:focus-visible {outline:3px solid #212c32;outline-offset:2px}
+#install-view[hidden],#play-view[hidden] {display:none!important}
+@media(max-width:560px){#views{width:100%}#views button{flex:1}body>header{row-gap:15px}}
+</style>
+<div role="tablist" id="views" aria-label="Radio Farshore">
+<button role="tab" id="play-tab" aria-selected="true" aria-controls="play-view">Play</button>
+<button role="tab" id="install-tab" aria-selected="false" aria-controls="install-view" tabindex="-1">Install</button>
+</div>

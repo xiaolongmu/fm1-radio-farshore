@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Uses the fm1-base transport and package checks inlined by installer.py.
-const $ = id => document.getElementById(id);
+const uiRoot = document.getElementById("install-view")?.shadowRoot || document;
+const $ = id => uiRoot.getElementById(id);
 let midi, radio, stock, current, pending, busy = false, writing = false;
 const log = line => {
   const box = $('log');
@@ -18,6 +19,7 @@ function progress(value) {
   $('percent').textContent = $('bar').value + '%';
 }
 function refresh() {
+  document.getElementById("play-tab")?.toggleAttribute("disabled", writing);
   const blocked = busy || !radio || !navigator.requestMIDIAccess;
   $('connect').disabled = blocked;
   $('connect').textContent = current ? 'Check again' : 'Connect FM-1';

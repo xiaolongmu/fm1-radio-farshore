@@ -48,7 +48,7 @@ python -X utf8 base/tools/build.py app --web
 python -X utf8 app/web/offline.py
 ~~~
 
-Open app/build/Radio-Farshore.html locally, or serve the module build over
+Open app/build/Radio-Farshore-Player.html for the player alone, or serve the module build over
 loopback with the following command and visit http://127.0.0.1:8765/.
 
 ~~~sh
@@ -89,13 +89,15 @@ node app/web/installer_test.cjs
 ~~~
 
 For a local website, build the browser player first, then run the following
-with a fresh output directory. The site builder refuses to overwrite an
-existing app/build/site. It creates a static landing page, the player under
-emu/, the same self-contained installer under install/ and package checksums.
-Use this entry point instead of the generic framework website template.
+after building the versioned package. Open app/build/Radio-Farshore.html
+directly or serve app/build/site. Both use the same Play and Install tabs.
+The builder refreshes generated files and preserves unrelated files. Use a
+clean output directory for distribution. Legacy emu/ and install/ links
+redirect to the matching tab.
 
 ~~~sh
 python -X utf8 app/web/installer.py --site
+node app/web/installer_test.cjs --tabs
 python -m http.server 8766 --bind 127.0.0.1 --directory app/build/site
 ~~~
 

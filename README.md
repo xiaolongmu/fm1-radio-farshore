@@ -110,6 +110,16 @@ Try **SOS**. Tap three times, pause, hold three times, pause, then tap three tim
 
 ## Browser controls
 
+Use **Play** and **Install** at the top of the page. Switching to Install pauses the receiver. Return to Play to resume at the same frequency with the same mute and LCD settings. Direct links can end in `#play` or `#install`.
+
+### Install on an FM-1
+
+1. Back up any sounds and settings you want to keep. Use desktop Chrome or Edge and a USB data cable.
+2. Turn down the volume, connect one powered FM-1 and close other MIDI apps. Choose **Install**, then **Connect FM-1** and grant MIDI and SysEx access.
+3. Check the device and firmware ID. Select **Review install**, confirm your backup and click **Install firmware**. Keep the device powered and connected until restart is verified. Play is locked while writing.
+
+### Play in the browser
+
 - Click the screen or **Enlarge LCD** for a larger live view. Drag its title bar to keep the controls in reach. Press **Esc** to close it. The built-in screen scales with the panel. The enlarged view uses the original LCD pixels.
 
 - Drag a knob vertically or scroll over it. Click **Previous preset** or **Next preset** to step between fixed stations. Click a station row from a receiver view to go straight to it.

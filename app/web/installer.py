@@ -47,18 +47,56 @@ def build():
     return out, package, meta
 
 
+def combined(installer):
+    """Mount the standalone installer in a scoped panel beside the live player."""
+    from offline import player_html
+    web = APP / "web"
+    html = installer.read_text(encoding="utf-8")
+    css = html.split("<style>")[1].split("</style>")[0]
+    css = css.replace(":root{", ":host{").replace("body{", ":host{")
+    panel = html[html.index("<main>"):html.index('<script type="module">')]
+    module = html[html.index('<script type="module">'):html.index("</body>")]
+    tabs = (web / "tabs.html").read_text(encoding="utf-8")
+    script = (web / "tabs.js").read_text(encoding="utf-8")
+    extra = f"""
+<div id="install-view" role="tabpanel" aria-labelledby="install-tab" hidden></div>
+<template id="installer-content"><style>{css}
+:host{{display:block;background:none;min-height:0}}
+main,footer{{width:100%;max-width:1240px}}
+</style>{panel}</template>
+<script>{script}</script>
+{module}
+"""
+    page = player_html()
+    end = page.index("</aside>", page.index('<aside id="scope"')) + len("</aside>")
+    page = page[:end] + "</div>" + page[end:]
+    for marker, replacement in [
+        ('<div class="model">M-VAVE FM-1<small>VIRTUAL RECEIVER</small></div>', tabs),
+        ('<main>', '<div id="play-view" role="tabpanel" aria-labelledby="play-tab"><main>'),
+        ('</body>', extra + '</body>'),
+    ]:
+        if page.count(marker) != 1:
+            raise ValueError("Check player template marker " + marker)
+        page = page.replace(marker, replacement)
+    out = APP / "build/Radio-Farshore.html"
+    out.write_text(page, encoding="utf-8")
+    print(out)
+    return out
+
+
 def site():
-    """Assemble a new local site directory. Never publish or replace an existing site."""
-    player = APP / "build/emu"
-    if not (player / "app.wasm").is_file():
-        raise SystemExit("Build the WebAssembly player first.")
+    """Refresh generated site files without publishing."""
     installer, package, meta = build()
+    entry = combined(installer)
     output = APP / "build/site"
-    output.mkdir(exist_ok=False)
-    (output / "install").mkdir()
-    shutil.copyfile(installer, output / "install/index.html")
-    shutil.copytree(player, output / "emu", ignore=shutil.ignore_patterns("web", "o2", "*.o", "*.obj"))
-    (output / "firmware").mkdir()
+    output.mkdir(exist_ok=True)
+    shutil.copyfile(entry, output / "index.html")
+    for folder, tab in (("install", "install"), ("emu", "play")):
+        (output / folder).mkdir(exist_ok=True)
+        (output / folder / "index.html").write_text(
+            f'<!doctype html><meta http-equiv="refresh" content="0;url=../index.html#{tab}">'
+            f'<a href="../index.html#{tab}">Radio Farshore</a>', encoding="utf-8")
+    (output / "firmware").mkdir(exist_ok=True)
     shutil.copyfile(package, output / "firmware" / package.name)
     (output / "firmware/SHA256SUMS").write_text(f"{meta['sha256']}  {package.name}\n", encoding="ascii")
     for folder in (BASE.parent, BASE, BASE / "bsp"):
@@ -68,9 +106,7 @@ def site():
             if license_file.is_file():
                 shutil.copy(license_file, dest)
             elif license_file.is_dir():
-                shutil.copytree(license_file, dest / license_file.name)
-    landing = (APP / "web/landing.html").read_text(encoding="utf-8")
-    (output / "index.html").write_text(landing.replace("{{VERSION}}", meta["version"]), encoding="utf-8")
+                shutil.copytree(license_file, dest / license_file.name, dirs_exist_ok=True)
     (output / ".nojekyll").touch()
     print(output)
 
@@ -78,7 +114,7 @@ def site():
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--site", action="store_true", help="also create a new app/build/site directory")
+    parser.add_argument("--site", action="store_true", help="also refresh the app/build/site directory")
     if parser.parse_args().site:
         site()
     else:

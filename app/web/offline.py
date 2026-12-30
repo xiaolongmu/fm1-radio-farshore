@@ -19,12 +19,18 @@ def inline(path):
     return "data:text/javascript;base64," + b64encode(code.encode()).decode()
 
 
-page = (emu / "index.html").read_text(encoding="utf-8")
-for asset in ("app.wasm", "app_worklet.js", "worklet.js", "./app.js"):
-    marker = '"' + asset + '"'
-    if page.count(marker) != 1:
-        raise ValueError("Check emulator asset link: " + asset)
-    page = page.replace(marker, '"' + inline(emu / asset) + '"')
-out = root / "Radio-Farshore.html"
-out.write_text(page, encoding="utf-8")
-print(out, out.stat().st_size)
+def player_html():
+    page = (emu / "index.html").read_text(encoding="utf-8")
+    for asset in ("app.wasm", "app_worklet.js", "worklet.js", "./app.js"):
+        marker = '"' + asset + '"'
+        if page.count(marker) != 1:
+            raise ValueError("Check emulator asset link: " + asset)
+        page = page.replace(marker, '"' + inline(emu / asset) + '"')
+    return page
+
+
+if __name__ == "__main__":
+    page = player_html()
+    out = root / "Radio-Farshore-Player.html"
+    out.write_text(page, encoding="utf-8")
+    print(out, out.stat().st_size)
