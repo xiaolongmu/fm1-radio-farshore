@@ -137,6 +137,12 @@ static void receiver_lights(void)
 #define WEB_API __attribute__((used,visibility("default")))
 static uint32_t web_session_seed;
 WEB_API void radio_seed_session(uint32_t seed) { web_session_seed=seed; }
+/* Web shortcut, independent of tuning and the current panel. */
+WEB_API void radio_toggle_antenna(void)
+{
+    antenna = antenna == RX_ROD ? RX_DONUT : RX_ROD;
+    redraw = 1;
+}
 WEB_API unsigned radio_state(void)
 {
     return (unsigned)dial | (am_band<<12) | (antenna<<13) | (rx_page<<14);

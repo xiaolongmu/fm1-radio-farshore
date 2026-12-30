@@ -14,6 +14,9 @@ globalThis.fm1App = {
     }));
     fm.port.postMessage({type: 'app', banks});
   },
+  message(fm, msg) {
+    if (msg.action === 'toggleAntenna') fm.ex.radio_toggle_antenna();
+  },
   process(fm) {
     const state = fm.ex.radio_state();
     if (state === fm.lastDial) return;

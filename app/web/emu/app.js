@@ -2,15 +2,16 @@
 const el = id => document.getElementById(id);
 let banks, controls, lastBand, band, page, dial;
 const tips = [
-  '转动 SELECT 微调频率，按 OCT − / + 搜台。点击下方电台可直接收听。',
-  '按左起第一枚白键选择拉杆，第二枚选择环形天线。按 HOME 返回。',
-  '转动第四个旋钮移动测量点，前两枚白键切换天线。按 HOME 返回。',
-  '转动第四个旋钮，在地图上查看不同时区。按 HOME 返回。',
-  '短按 REC 输入点，长按输入划。停顿后自动识别字母。按 HOME 返回。'
+  'Turn SELECT to tune, press OCT − / + to seek, or choose a preset below.',
+  'Use the first white key for the rod or the second for the loop. Press HOME to listen.',
+  'Turn KNOB 4 to move the markers. The first two white keys select the antenna.',
+  'Turn KNOB 4 to highlight a UTC offset. Press HOME to return to the dial.',
+  'Tap REC for a dot or hold for a dash. Pause to finish a letter. HOME clears the text.'
 ];
 
 export function attach(ctx) {
   controls = ctx;
+  el('antenna').onclick = () => ctx.node.port.postMessage({type: 'app', action: 'toggleAntenna'});
   el('back').onclick = () => ctx.turn('PRESETS', -1);
   el('next').onclick = () => ctx.turn('PRESETS', 1);
   el('switch').onclick = () => ctx.turn('ALGORITHM', 1);
@@ -44,11 +45,16 @@ export function message(m) {
   el('frequency').textContent = band ? dial : (dial/20).toFixed(2);
   el('needle').hidden = false;
   el('needle').style.left = (100 * (band ? (dial-531)/1071 : (dial-1750)/410)) + '%';
-  el('switch').textContent = band ? '切换 FM' : '切换 AM';
+  el('switch').textContent = band ? 'Switch to FM' : 'Switch to AM';
+  const mismatch = band !== loop;
+  el('antenna').textContent = loop ? 'Use rod antenna' : 'Use loop antenna';
+  el('antenna').classList.toggle('suggested', mismatch);
+  el('aerial').textContent = loop ? 'Loop antenna' : 'Rod antenna';
+  el('aerial').classList.toggle('warning', mismatch);
   for (const button of document.querySelectorAll('#quick button')) button.disabled = false;
-  el('guide').textContent = band !== loop && page <= 1 ?
-    (band ? 'AM 需要环形天线。' : 'FM 需要拉杆天线。') +
-    (page ? '' : '按 ENV，') + (band ? '按第二枚白键' : '按第一枚白键') + '，再按 HOME 返回。' : tips[page];
+  el('guide').textContent = mismatch ?
+    (band ? 'AM needs the loop antenna.' : 'FM needs the rod antenna.') +
+    ' Switch antennas to hear the station clearly.' : tips[page];
   Array.from(el('list').children).forEach((b, i) => {
     b.disabled = page !== 0;
     const selected = dial === banks[band][i].tick;

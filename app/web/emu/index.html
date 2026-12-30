@@ -1,12 +1,12 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: MPL-2.0
      Copyright (C) 2026 Charles Vestal -->
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>{{NAME}} · 远岸电台</title>
+<title>{{NAME}}</title>
 <meta name="description" content="{{NAME}} for the M-VAVE FM-1, in the browser: the same code the FM-1 runs.">
 <style>
 /* light: --muted, --accent and --teal darkened just enough for 4.5:1 on the cream */
@@ -65,7 +65,7 @@ a { color: var(--accent); }
 .speak input { width: 1.1rem; height: 1.1rem; accent-color: var(--teal); }
 .speak .row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .6rem 0 0; }
 #said { font-size: 1.25rem; margin: .2rem 0 0; min-height: 1.6em; overflow-wrap: anywhere; }
-#said:empty::before { content: "等待接收。"; color: var(--muted); font-size: 1rem; }
+#said:empty::before { content: "Waiting for a signal."; color: var(--muted); font-size: 1rem; }
 .speak p.note { color: var(--muted); margin: .4rem 0 0; font-size: .92rem; }
 .bar .cpu { font-variant-numeric: tabular-nums; }
 .help h2 { font: 600 1.1rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .3rem; }
@@ -81,13 +81,12 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
   --mono:Consolas, "Courier New", monospace;
 }
 * { box-sizing:border-box }
-body {padding:0 4vw 28px; font:15px/1.55 Arial,"Microsoft YaHei",sans-serif;
+body {padding:0 4vw 28px; font:15px/1.55 Arial,sans-serif;
   background:radial-gradient(ellipse at 25% 25%,#faf7ee,transparent 70%),var(--ground)}
 main,body>header {max-width:1240px}
 body>header {align-items:center;gap:14px;padding:28px 0 23px;border-bottom:2px solid; margin:auto}
-h1 {font: bold clamp(26px,3.1vw,46px)/1 Arial,sans-serif;letter-spacing:-.055em}
-header svg {width:58px;color:#c4512a}
-.brand {font-weight:bold;letter-spacing:.24em;align-self:center;margin-top:6px}
+h1 {font:900 clamp(24px,3.15vw,46px)/1 "Arial Black","Avenir Next Heavy",Arial,sans-serif;letter-spacing:-.046em;-webkit-text-stroke:.009em}
+header svg {width:clamp(40px,4.4vw,58px);flex:none;color:#c4512a}
 .model, .mono {font: bold 12px var(--mono);letter-spacing:.09em}
 .model {margin-left:auto;text-align:right}
 .model small {display:block;color:var(--muted);margin-top:6px;font-size:11px}
@@ -104,22 +103,26 @@ font:bold 17px Arial,sans-serif;padding:16px 32px}
 #frequency {font:bold clamp(36px,3.5vw,54px)/1 var(--mono);letter-spacing:-.06em}
 #band {background:var(--ink);color:#fff8ea;padding:3px 7px;font: bold 16px var(--mono)}
 #unit {margin-left:auto;font: bold 15px var(--mono)}
-#scale {height:20px;position:relative;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%) left bottom/100% 100% no-repeat,
+#scale {height:20px;margin-bottom:12px;position:relative;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%) left bottom/100% 100% no-repeat,
  repeating-linear-gradient(90deg,#686d68 0 1px,transparent 1px 2%) left bottom/100% 45% no-repeat;border-bottom:1px solid}
 #needle {position:absolute;bottom:-4px;height:28px;width:3px;background:#e05828}
 #needle:before {content:'';position:absolute;left:-4px;border:6px solid transparent;border-top-color:#e05828}
-#guide {font-size:14px;line-height:1.6;margin:14px 0;min-height:3.2em}
-#quick {display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:20px}
+#guide {font-size:14px;line-height:1.6;margin:7px 0 12px;min-height:3.2em}
+#quick {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
 button {color:inherit;font:inherit;cursor:pointer}
 button:disabled {opacity:.55;cursor:default}
-#quick button {background:transparent;border:1px solid #93948b;padding:8px 2px;border-radius:4px;font-size:13px}
+#quick button {background:transparent;border:1px solid #93948b;padding:8px 3px;border-radius:4px;font-size:13px}
+#aerial {font: bold 12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+#aerial.warning {color:var(--accent)}
+#quick button.suggested {background:var(--accent);border-color:var(--accent);color:white;font-weight:bold}
+#quick button.suggested:enabled:hover {background:#873018}
 #quick button:enabled:hover,#list button:enabled:hover {background:#dbd7cb}
 .directory {display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid;font-weight:bold;padding-bottom:6px}
 .standby {grid-column:1/-1;font:16px/2 var(--mono);padding-top:17px}
 .standby span {color:var(--accent);font-weight:bold;margin-right:10px}
 .standby svg {display:block;width:100%;margin:16px 0}
 #list button {display:flex;align-items:center;gap:14px;width:100%;border:0;border-bottom:1px solid var(--rule);
-  font: bold 14px var(--mono);background:none;padding:clamp(7px,.7vw,11px) 7px;text-align:left}
+  font: bold 14px var(--mono);background:none;padding:clamp(6px,.55vw,10px) 7px;text-align:left}
 #list i {font-style:normal;color:#73766f;font-size:12px}
 #list b {margin-left:auto}
 #list button.current, #list button.current:hover {color:#fff;background:#ae4324}
@@ -138,14 +141,14 @@ button:disabled {opacity:.55;cursor:default}
 .speak {background:none;border:0;padding:0;margin-top:24px;color:var(--muted)}
 .speak summary h2 {font:14px Arial,sans-serif}
 @media(max-width:980px) {
- .rig {grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20px}
+  .rig {grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20px}
  #receiver {border-top-width:1px}
  #list {display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
  #guide {min-height:0}
 }
 @media(max-width:620px) {
- header svg {width:36px} .brand,.model small,.keys {display:none!important}
- .model {font-size:10px} body>header {padding:18px 0;gap:7px}
+ header svg {width:36px} .model small,.keys {display:none!important}
+ h1 {font-size:clamp(20px,5.8vw,28px)} .model {font-size:10px;letter-spacing:0} body>header {padding:18px 0;gap:7px}
  .notes,#list {grid-template-columns:1fr} .notes {gap:14px}
  .turn {display:block;font-size:13px;margin:10px 0}
  .device {min-width:0}
@@ -155,22 +158,28 @@ button:disabled {opacity:.55;cursor:default}
 </head>
 <body>
 <header>
-  <svg viewBox="0 0 64 48" aria-hidden="true" fill="currentColor">
-    <path d="M4 28a28 28 0 0 1 56 0Z M0 31h64v4H0z M8 38h48v3H8z M17 44h30v3H17z"/>
-    <path fill="#f6f3e9" d="M31 7h2v21h-2z M13 21h38v2H13z M18 15h28v2H18z"/>
+  <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+    <clipPath id="disc"><circle cx="32" cy="32" r="32"/></clipPath>
+    <g clip-path="url(#disc)">
+      <path d="M0 0H64V31H0Z"/>
+      <path fill="#f8f4ea" d="M30.6 10h2.8v21h-2.8z M19 22h26v2.5H19z M24 16h16v2.5H24z"/>
+      <path id="wave" d="M-2 35Q6.5 31 15 35T32 35T49 35T66 35v5Q57.5 44 49 40T32 40T15 40T-2 40Z"/>
+      <use href="#wave" y="8"/><use href="#wave" y="16"/>
+      <path d="M-2 59Q6.5 55 15 59T32 59T49 59T66 59V66H-2Z"/>
+    </g>
   </svg>
-  <h1>{{NAME}}</h1><span class="brand">远岸电台</span>
+  <h1>{{NAME}}</h1>
   <div class="model">M-VAVE FM-1<small>VIRTUAL RECEIVER</small></div>
 </header>
 <main>
 <h2 class="sr">The FM-1</h2>
-<p class="turn">建议横屏操作旋钮，竖屏可直接点击下方电台。</p>
-<div class="rig"><section aria-label="收音机"><div class="devicebox">
+<p class="turn">Turn your phone sideways for larger controls, or tap a preset below.</p>
+<div class="rig"><section aria-label="Radio"><div class="devicebox">
 <div class="device" id="device">
   <svg id="panel" viewBox="0 0 1000 640" aria-hidden="true" focusable="false"></svg>
   <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen. Its text is read out: see Screen Reader, below the panel"></canvas>
   <div id="controls" role="group" aria-label="The FM-1's panel" aria-describedby="panel-keys" inert></div>
-  <div class="start" id="start"><button type="button" id="go">▶　开机试听</button></div>
+  <div class="start" id="start"><button type="button" id="go">▶ Power on</button></div>
 </div>
 </div>
 <p id="panel-keys" class="sr">Tab moves through the knobs, the buttons, the black keys and the white keys. Arrow keys turn a knob,
@@ -178,10 +187,10 @@ button:disabled {opacity:.55;cursor:default}
   until you press it again (with a mouse: Shift-click or right-click).</p>
 
 <div class="bar">
-  <span id="status" role="status">待机 · 建议先调低音量</span>
+  <span id="status" role="status">Standby · Start at low volume</span>
   <span id="alert" role="alert"></span>
-  <button id="mute" type="button" aria-pressed="false">静音</button>
-  <label class="keys"><input type="checkbox" id="shortcuts" checked> 键盘快捷键</label>
+  <button id="mute" type="button" aria-pressed="false">Mute</button>
+  <label class="keys"><input type="checkbox" id="shortcuts" checked> Keyboard shortcuts</label>
   <span class="cpu" id="cpu"></span>
   <button id="session" type="button" aria-describedby="session-why">Copy session</button>
   <span id="session-why" class="sr">Copy what you played as a script for the simulator, to report a problem</span>
@@ -190,14 +199,18 @@ button:disabled {opacity:.55;cursor:default}
 </div>
 
 </section>
-<aside id="receiver" aria-label="调台">
+<aside id="receiver" aria-label="Tuning">
   <div id="readout"><span id="band">FM</span><span id="frequency">--.--</span><span id="unit">MHz</span></div>
   <div id="scale"><span id="needle" hidden></span></div>
-  <p id="guide">开机后，转动 SELECT 寻找信号，或从下方的预设中选择电台。</p>
+  <div id="aerial">Antenna · Standby</div>
+  <p id="guide">Power on, then turn SELECT to find a signal or choose a preset below.</p>
   <div id="quick">
-    <button disabled id="back">‹ 上一台</button><button disabled id="switch">切换波段</button><button disabled id="next">下一台 ›</button>
+    <button disabled id="back">‹ Previous preset</button>
+    <button disabled id="next">Next preset ›</button>
+    <button disabled id="switch">Switch band</button>
+    <button disabled id="antenna">Switch antenna</button>
   </div>
-  <div class="directory">预设电台<span class="mono" id="count">FM / AM</span></div>
+  <div class="directory">Station presets<span class="mono" id="count">FM / AM</span></div>
   <div id="list">
     <div class="standby">
       <span>FM</span> 87.50 — 108.00 MHz<br>
@@ -213,22 +226,22 @@ button:disabled {opacity:.55;cursor:default}
 </aside>
 </div>
 <div class="notes">
-<p><strong><b>01</b>调台</strong>在旋钮上滚动鼠标或上下拖动。SELECT 微调频率，OCT − / + 自动搜台，HOME 切换三种表盘。</p>
-<p><strong><b>02</b>天线</strong>转动 ALGORITHM 切换波段。按 ENV，第一枚白键选 FM 拉杆，第二枚选 AM 环形天线。按 HOME 返回。</p>
-<p><strong><b>03</b>探索</strong>LFO 查看天线分析仪，GLO 查看世界时区。旋转第四个旋钮移动光标。按 SEQ 进入摩斯电码，长短按 REC 发报。</p>
+<p><strong><b>01</b>Tuning</strong>Drag a knob up or down or use the scroll wheel. Turn SELECT to tune. Press OCT − / + to seek, or hold to scan. HOME cycles through three dials.</p>
+<p><strong><b>02</b>Reception</strong>Turn ALGORITHM to change bands. Use the rod for FM and the loop for AM. Switch antennas here or press ENV and use the first two white keys.</p>
+<p><strong><b>03</b>Explore</strong>Press LFO for the antenna analyzer or GLO for the time zone map. Turn KNOB 4 to move the marker. Press SEQ to practice Morse code with REC.</p>
 </div>
 <details class="speak" id="speak">
-  <summary><h2>屏幕阅读器</h2></summary>
+  <summary><h2>Screen reader</h2></summary>
   <fieldset>
-    <legend>输出</legend>
-    <label><input type="radio" name="speak" value="sr" checked> 系统屏幕阅读器</label>
+    <legend>Output</legend>
+    <label><input type="radio" name="speak" value="sr" checked> System screen reader</label>
 
-    <label><input type="radio" name="speak" value="off"> 关闭</label>
+    <label><input type="radio" name="speak" value="off"> Off</label>
   </fieldset>
   <p id="said" aria-hidden="true"></p>
   <div class="row">
-    <button type="button" id="where" disabled>朗读屏幕</button>
-    <button type="button" id="again" disabled>重复朗读</button>
+    <button type="button" id="where" disabled>Read screen</button>
+    <button type="button" id="again" disabled>Repeat last</button>
   </div>
 </details>
 <!-- what the screen says, for the computer's screen reader -->
@@ -666,8 +679,8 @@ function showAlert(t) { $("alert").textContent = t; }
 async function switchOn() {
   const go = $("go");
   go.disabled = true;
-  go.textContent = "启动中…";
-  status.textContent = "启动中…";
+  go.textContent = "Starting…";
+  status.textContent = "Starting…";
   showAlert("");
   let ac;
   try {
@@ -702,15 +715,15 @@ async function switchOn() {
     if (appPart && appPart.attach) appPart.attach({ node, ac, turn: (name, n) => turn(knobs[name], n), tap: (key) => { const id = "quick"+key; holdDown(id, typeof key === "number" ? "key" : "btn", typeof key === "number" ? WHITE_K[key] : BTN[key]); letGo(id); }, status: (t) => showAlert(t) });
     node.port.postMessage({ type: "load", wasm, store: loadStore(), master }, [wasm]);
     await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("音频引擎启动超时")), 12000);
-      node.onprocessorerror = () => { clearTimeout(timer); reject(new Error("音频引擎启动失败")); };
+      const timer = setTimeout(() => reject(new Error("Audio engine timed out")), 12000);
+      node.onprocessorerror = () => { clearTimeout(timer); reject(new Error("Audio engine failed to start")); };
       ready.then(() => { clearTimeout(timer); resolve(); });
     });
     await ac.resume();
     $("start").hidden = true;
     controls.inert = false;
     document.body.classList.add("live");
-    status.textContent = gain.gain.value ? "正在接收" : "已静音";
+    status.textContent = gain.gain.value ? "On air" : "Muted";
     syncButtons(); syncKeys();
     readerOn();
     knobs.SELECT.hit.focus({preventScroll:true});                  // the switch is gone: on to the panel
@@ -718,7 +731,7 @@ async function switchOn() {
     if (ac) await ac.close().catch(() => {});
     node = null;
     go.disabled = false;
-    go.textContent = "▶　开机试听";
+    go.textContent = "▶ Power on";
     status.textContent = "Off.";
     showAlert("Could not start: " + (err && err.message || err) + ". Chrome, Edge, Firefox and Safari should all work.");
   }
@@ -728,8 +741,8 @@ $("mute").addEventListener("click", () => {
   const on = $("mute").getAttribute("aria-pressed") !== "true";
   $("mute").setAttribute("aria-pressed", on ? "true" : "false");
   if (gain) gain.gain.value = on ? 0 : 1;
-  $("status").textContent = on ? "已静音" : node ? "正在接收" : "待机";
-  $("mute").textContent = on ? "取消静音" : "静音";
+  $("status").textContent = on ? "Muted" : node ? "On air" : "Standby";
+  $("mute").textContent = on ? "Unmute" : "Mute";
 });
 $("session").addEventListener("click", () => send({ type: "log" }));
 $("reset").addEventListener("click", () => {
