@@ -64,3 +64,40 @@ The private preview includes development scores. Keep both outputs local.
 Before public deployment, check the firmware ID, musical sources, site
 links, hardware installation and recovery. Serve the web player over HTTPS.
 Do not deploy the compiler object directories under app/build/emu/.
+
+## Private USB installer
+
+Use the app-specific builder below for Radio Farshore. It embeds the versioned
+package, checks its identity and includes fm1-base's Web MIDI updater. The
+development package without a version suffix is not used. Match the version
+in app/fm1.toml and keep the temporary identity private.
+
+~~~sh
+python -X utf8 base/tools/build.py app --release 0.1.0
+python -X utf8 app/web/installer.py
+~~~
+
+Open app/build/Radio-Farshore-Installer.html in desktop Edge or Chrome.
+Connecting requests MIDI SysEx access and queries device identity. Writing
+requires a second device check and explicit confirmation. The installer
+does not create backups. Only the V15/V16 stock files pinned in fm1pkg.js
+are accepted for restoration. The browser tests simulate MIDI and never
+contact hardware. They require Node, Playwright and Microsoft Edge.
+
+~~~sh
+node app/web/installer_test.cjs
+~~~
+
+For a local website, build the browser player first, then run the following
+with a fresh output directory. The site builder refuses to overwrite an
+existing app/build/site. It creates a static landing page, the player under
+emu/, the same self-contained installer under install/ and package checksums.
+Use this entry point instead of the generic framework website template.
+
+~~~sh
+python -X utf8 app/web/installer.py --site
+python -m http.server 8766 --bind 127.0.0.1 --directory app/build/site
+~~~
+
+Verify installation, restoration and interruption recovery on a real FM-1
+before publication. This snapshot has only been tested against mock Web MIDI.
