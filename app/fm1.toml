@@ -1,0 +1,20 @@
+name = "radio-farshore"
+title = "Radio Farshore"
+author = "xiaolongmu"
+tagline = "A virtual world radio for the M-VAVE FM-1"
+description = "Tune across simulated FM and AM bands, discover synthetic voices, music and transient signals, or practice Morse code."
+tags = ["ambient", "generative", "synth"]
+repo = "https://github.com/xiaolongmu/fm1-radio-farshore"
+site = "https://xiaolongmu.github.io/fm1-radio-farshore/"
+install = "https://xiaolongmu.github.io/fm1-radio-farshore/install/"
+screenshot = "app/docs/img/analog.png"
+version = "0.1.0"
+id_prefix = "FM-1_099" # temporary local test identity
+o2 = ["../engine/ch_tract.c", "../engine/ch_wave.c", "../engine/ch_control.c", "../engine/ch_speech.c"]
+o2_cflags = ["-DCH_FM1"]
+include = ["../engine", "dsp"]
+cpu2 = true
+cpu2_fallback = true
+ble = false
+licence = "MPL-2.0 AND MIT"
+

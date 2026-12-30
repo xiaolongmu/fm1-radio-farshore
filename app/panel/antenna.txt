@@ -1,0 +1,9 @@
+tap ENV
+shot rod.png
+tapkey 2
+shot donut.png
+tap LFO
+shot ant-vna.png
+tapkey 0
+tap ENV
+shot rod-again.png

@@ -1,0 +1,12 @@
+tap HOME
+tap HOME
+shot dial-zh.png
+spin PRESET 2
+wait 250
+shot dial-ru.png
+spin SELECT 27
+wait 100
+shot dial-gap.png
+spin ALGO 1
+wait 100
+shot dial-am.png

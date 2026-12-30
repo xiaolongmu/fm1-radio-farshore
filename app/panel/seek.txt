@@ -1,0 +1,13 @@
+tap HOME
+tap OCT+
+wait 260
+shot seek-digital.png
+wait 600
+shot seek-end.png
+tap HOME
+tap OCT-
+wait 200
+shot seek-station.png
+tap HOME
+wait 70
+shot seek-analog.png

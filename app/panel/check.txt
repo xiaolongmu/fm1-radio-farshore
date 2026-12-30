@@ -1,0 +1,23 @@
+master 3800
+wait 700
+shot analog.png
+spin PRESET 2
+wait 1100
+shot russia.png
+spin SELECT 9
+wait 240
+shot weak.png
+spin K1 2
+spin K2 15
+spin K3 -12
+spin K4 4
+wait 200
+shot knobs.png
+spin ALGO 1
+wait 300
+shot am.png
+tap ENV
+tapkey 2
+tap HOME
+wait 400
+shot return.png

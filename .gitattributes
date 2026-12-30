@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.fwsc binary
+*.boot binary
+*.ttf binary
+*.wasm binary

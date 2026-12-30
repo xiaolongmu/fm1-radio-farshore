@@ -1,0 +1,49 @@
+# Building Radio Farshore
+
+Run from the repository root with Python 3.12 and Pillow.
+The app lives in app/, including the two score headers, radio panels and
+voice parameters. The four CHIMERA compilation units are listed in
+[fm1.toml](app/fm1.toml). The base/ snapshot includes Windows compiler,
+clock and font adaptations and uses the display title for the web UI.
+
+## Host simulator
+
+Set CC to a C compiler executable. On Windows, a .cmd wrapper invoking
+Zig 0.13.0 with the command below works when zig is on PATH.
+
+~~~bat
+@zig cc %*
+~~~
+
+~~~sh
+python -m pip install Pillow
+python base/tools/build.py app --host
+python app/panel_test.py
+python app/playlist_test.py
+~~~
+
+The simulator, screenshots, test audio and logs stay under app/build/.
+Host tests do not connect to a device.
+
+## Device
+
+Use JieLi pi32v2 (tested with Windows 2.5.3) and the
+[AC79 SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/tree/d179b4484759423312073f5fbb232501aa491047).
+Set JIELI_TOOLCHAIN to the toolchain directory containing bin/, AC79_SDK
+to the SDK checkout, and JIELI_DOCKER to 0 for native Windows tools.
+
+~~~sh
+python base/tools/build.py app
+~~~
+
+The local test package is app/build/radio-farshore.fwsc. The build also
+refreshes firmware.json. There is no automatic installation or publication.
+
+## Browser target
+
+With Emscripten activated, the framework command is
+`python base/tools/build.py app --web`. The output belongs in app/build/emu/.
+The browser build, website and hardware installation flow need separate
+verification. The intended GitHub Pages base path is /fm1-radio-farshore/.
+Before a public release, check the unique firmware ID, musical sources,
+installation and recovery on hardware, and all site links.

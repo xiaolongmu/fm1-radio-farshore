@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "radio-farshore",
+  "name": "Radio Farshore",
+  "author": "xiaolongmu",
+  "license": "MPL-2.0 AND MIT",
+  "tagline": "A virtual world radio for the M-VAVE FM-1",
+  "description": "Tune across simulated FM and AM bands, discover synthetic voices, music and transient signals, or practice Morse code.",
+  "tags": ["ambient", "generative", "synth"],
+  "install": "https://xiaolongmu.github.io/fm1-radio-farshore/install/",
+  "site": "https://xiaolongmu.github.io/fm1-radio-farshore/",
+  "source": "https://github.com/xiaolongmu/fm1-radio-farshore",
+  "screenshot": "app/docs/img/analog.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "second-core", "screen-reader"]
+  }
+}

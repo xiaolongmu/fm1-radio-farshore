@@ -1,0 +1,9 @@
+tap LFO
+shot vna-fm.png
+tapkey 2
+shot vna-fm-loop.png
+spin ALGO 1
+wait 80
+shot vna-am-loop.png
+tapkey 0
+shot vna-am.png

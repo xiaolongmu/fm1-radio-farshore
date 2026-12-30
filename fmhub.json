@@ -1,0 +1,10 @@
+{
+  "displayname": "Radio Farshore",
+  "author": "xiaolongmu",
+  "what": "Explore 12 virtual stations on the M-VAVE FM-1. Tune through static to find synthesized voices, music and fleeting AM transmissions. Switch antennas, follow the spectrum or practice Morse code.",
+  "kinds": [
+    "synth"
+  ],
+  "image": "app/docs/img/analog.png",
+  "color": "#F27848"
+}

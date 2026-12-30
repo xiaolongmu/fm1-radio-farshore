@@ -1,0 +1,18 @@
+tap HOME
+wait 700
+shot controls-digital.png
+tap HOME
+shot controls-station.png
+spin K1 4
+spin K2 14
+spin K3 -14
+spin K4 8
+wait 80
+shot controls-step.png
+spin ALGO 1
+wait 80
+shot controls-am.png
+tap HOME
+tap HOME
+wait 500
+shot controls-digital-am.png

@@ -1,0 +1,26 @@
+master 3800
+wait 700
+tap HOME
+wait 100
+shot digital.png
+spin PRESET 2
+wait 1100
+shot digital-ru.png
+spin SELECT 9
+wait 240
+shot digital-weak.png
+spin K2 8
+spin K3 -9
+spin K4 -7
+spin ALGO 1
+tap ENV
+tapkey 2
+tap LFO
+tap HOME
+wait 300
+shot digital-am.png
+tap HOME
+tap HOME
+wait 200
+shot analog-am.png
+

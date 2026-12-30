@@ -1,0 +1,4 @@
+tap GLO
+shot world.png
+tap HOME
+shot world-return.png

@@ -1,0 +1,14 @@
+/app/build/
+/build/
+/dist/
+*.log
+*.pdb
+*.pyc
+__pycache__/
+.venv/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
