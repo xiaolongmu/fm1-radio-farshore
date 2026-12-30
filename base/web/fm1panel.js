@@ -37,7 +37,7 @@ const PANEL_CSS = `
 .dim .keyface.black { fill: var(--panel-dim-black, #8ac6bf); }
 @media (prefers-reduced-motion: reduce) { .btnface, .keyface { transition: none; } }`;
 
-export function fm1Panel(svg) {
+export function fm1Panel(svg, { wideLCD = false } = {}) {
   const NS = "http://www.w3.org/2000/svg";
   const BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14];
   const BODY = "#3a3d42", TRAY = "#26282c", KEY_W = "#d9dadc", KEY_B = "#c9cacd", KNOB = "#1f2124", BTNC = "#2e3135",
@@ -69,17 +69,19 @@ export function fm1Panel(svg) {
     const ring = el("circle", { cx: x, cy: y, r: r + 9, class: "ring", fill: "none", opacity: 0 }, g);
     el("circle", { cx: x, cy: y, r, fill: KNOB, stroke: "#44474c", "stroke-width": 2, class: "knobface" }, g);
     const ind = el("line", { x1: x, y1: y - r + 5, x2: x, y2: y - r + 15, stroke: LABEL, "stroke-width": 3, "stroke-linecap": "round" }, g);
-    text(g, x, y - r - 12, label, 17);
+    text(g, x, y - r - 12, label, wideLCD && x < 300 ? 15 : 17);
     el("circle", { cx: x, cy: y, r: r + 14, fill: "transparent" }, g);           // (the knob's target: a finger's size)
     const k = { g, ind, ring, x, y, r, angle: 0, role, label, name: name || label };
     knobs[label] = k;
     if (typeof role === "number") byRole[role] = k;
     return k;
   }
-  knob(105, 100, 24, "MASTER", "master");
-  knob(215, 100, 24, "SELECT", PANEL_ENC.SELECT);
-  knob(105, 205, 24, "PRESETS", PANEL_ENC.PRESETS);
-  knob(215, 205, 24, "ALGORITHM", PANEL_ENC.ALGORITHM);
+  // Leave room for a native-pixel LCD. Hit regions follow the SVG geometry.
+  const left = wideLCD ? 72 : 105, right = wideLCD ? 172 : 215;
+  knob(left, 100, 24, "MASTER", "master");
+  knob(right, 100, 24, "SELECT", PANEL_ENC.SELECT);
+  knob(left, 205, 24, "PRESETS", PANEL_ENC.PRESETS);
+  knob(right, 205, 24, "ALGORITHM", PANEL_ENC.ALGORITHM);
   for (let i = 0; i < 4; i++) knob(610 + i * 104, 100, 22, `KNOB${i + 1}`, PANEL_ENC[`KNOB${i + 1}`], `KNOB ${i + 1}`);
 
   const buttons = [], buttonsByLabel = {};
@@ -92,9 +94,11 @@ export function fm1Panel(svg) {
                 name: { "OCT-": "OCT minus", "OCT+": "OCT plus" }[label] || label };
     buttons[b.bit] = buttonsByLabel[label] = b;
   }
-  el("rect", { x: 58, y: 258, width: 210, height: 58, rx: 14, fill: TRAY });
-  button(72, 268, 82, 38, "OCT-"); button(170, 268, 82, 38, "OCT+");
-  el("rect", { x: 300, y: 44, width: 236, height: 236, rx: 26, fill: "#111214" });
+  const trayX = wideLCD ? 26 : 58;
+  el("rect", { x: trayX, y: 258, width: wideLCD ? 192 : 210, height: 58, rx: 14, fill: TRAY });
+  button(trayX + 14, 268, wideLCD ? 74 : 82, 38, "OCT-");
+  button(trayX + (wideLCD ? 104 : 112), 268, wideLCD ? 74 : 82, 38, "OCT+");
+  if (!wideLCD) el("rect", { x: 300, y: 44, width: 236, height: 236, rx: 26, fill: "#111214" });
   el("rect", { x: 568, y: 160, width: 400, height: 140, rx: 18, fill: TRAY });
   for (let i = 0; i < 6; i++) button(582 + i * 63, 174, 54, 48, PANEL_ROW1[i]);          // row by row: the reading order
   for (let i = 0; i < 6; i++) button(582 + i * 63, 236, 54, 48, PANEL_ROW2[i], PANEL_ROW2[i] === "PLAY" ? "STOP" : undefined);

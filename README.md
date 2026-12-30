@@ -110,6 +110,8 @@ Try **SOS**. Tap three times, pause, hold three times, pause, then tap three tim
 
 ## Browser controls
 
+- Click the screen or **Enlarge LCD** for a larger live view. Drag its title bar to keep the controls in reach. Press **Esc** to close it. On small screens, the built-in display may show a reduced preview.
+
 - Drag a knob vertically or scroll over it. Click **Previous preset** or **Next preset** to step between fixed stations. Click a station row from a receiver view to go straight to it.
 - The label below the scale shows the **current** antenna. The antenna button names the **other** one. It turns orange when switching would improve reception and works on every page.
 - With keyboard shortcuts enabled and the virtual panel focused, use **Q W E R T Y U I** for the first eight white keys, **Z / X** for OCT − / +, **Esc** for HOME and **O** for REC. On ENV or LFO, **Q / W** choose the rod or loop.
