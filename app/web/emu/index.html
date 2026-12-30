@@ -49,24 +49,11 @@ a { color: var(--accent); }
 @media (orientation: portrait) and (max-width: 700px) { .turn { display: block; } }
 .start button:disabled { opacity: .6; cursor: progress; }
 .bar { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; margin: .9rem 0 0; color: var(--muted); font-size: .92rem; }
-.bar button, .speak button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: .3em .8em; cursor: pointer; min-height: 2.2em; }
+.bar button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: .3em .8em; cursor: pointer; min-height: 2.2em; }
 .bar button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
-.speak button:disabled { opacity: .5; cursor: default; }
 #alert { color: var(--bad); font-weight: 600; flex-basis: 100%; }
 #alert:empty { display: none; }
-.speak { margin: 1.4rem 0 0; padding: 1rem 1.2rem; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; }
-.speak summary { cursor: pointer; }
-.speak summary h2 { display: inline; font: 600 1.1rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0; }
-.speak[open] summary { margin: 0 0 .6rem; }
 .bar .keys { display: inline-flex; gap: .4rem; align-items: center; }
-.speak fieldset { border: 0; margin: 0 0 .6rem; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
-.speak legend { font-weight: 600; padding: 0; margin: 0 0 .3rem; }
-.speak label { display: inline-flex; gap: .45rem; align-items: center; }
-.speak input { width: 1.1rem; height: 1.1rem; accent-color: var(--teal); }
-.speak .row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .6rem 0 0; }
-#said { font-size: 1.25rem; margin: .2rem 0 0; min-height: 1.6em; overflow-wrap: anywhere; }
-#said:empty::before { content: "Waiting for a signal."; color: var(--muted); font-size: 1rem; }
-.speak p.note { color: var(--muted); margin: .4rem 0 0; font-size: .92rem; }
 .bar .cpu { font-variant-numeric: tabular-nums; }
 .help h2 { font: 600 1.1rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .3rem; }
 .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem 2rem; margin: 1.6rem 0 0; }
@@ -146,8 +133,6 @@ button:disabled {opacity:.55;cursor:default}
 .notes p {margin:0;color:var(--muted)}
 .notes strong {display:block;color:var(--ink);margin-bottom:5px}
 .notes b {font: bold 14px var(--mono);color:var(--accent);margin-right:8px}
-.speak {background:none;border:0;padding:0;margin-top:24px;color:var(--muted)}
-.speak summary h2 {font:14px Arial,sans-serif}
 @media(max-width:980px) {
   .rig {grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20px}
  #receiver {border-top-width:1px}
@@ -185,7 +170,7 @@ button:disabled {opacity:.55;cursor:default}
 <div class="rig"><section aria-label="Radio"><div class="devicebox">
 <div class="device" id="device">
   <svg id="panel" viewBox="0 0 1000 640" aria-hidden="true" focusable="false"></svg>
-  <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen. Its text is read out: see Screen Reader, below the panel"></canvas>
+  <canvas id="screen" width="240" height="240" role="img" aria-label="FM-1 display. Click to toggle the enlarged view."></canvas>
   <div id="controls" role="group" aria-label="The FM-1's panel" aria-describedby="panel-keys" inert></div>
   <div class="start" id="start"><button type="button" id="go">▶ Power on</button></div>
 </div>
@@ -239,23 +224,6 @@ button:disabled {opacity:.55;cursor:default}
 <p><strong><b>02</b>Reception</strong>Turn ALGORITHM to change bands. Use the rod for FM and the loop for AM. Switch antennas here or press ENV and use the first two white keys.</p>
 <p><strong><b>03</b>Explore</strong>Press LFO for the antenna analyzer or GLO for the time zone map. Turn KNOB 4 to move the marker. Press SEQ to practice Morse code with REC.</p>
 </div>
-<details class="speak" id="speak">
-  <summary><h2>Screen reader</h2></summary>
-  <fieldset>
-    <legend>Output</legend>
-    <label><input type="radio" name="speak" value="sr" checked> System screen reader</label>
-
-    <label><input type="radio" name="speak" value="off"> Off</label>
-  </fieldset>
-  <p id="said" aria-hidden="true"></p>
-  <div class="row">
-    <button type="button" id="where" disabled>Read screen</button>
-    <button type="button" id="again" disabled>Repeat last</button>
-  </div>
-</details>
-<!-- what the screen says, for the computer's screen reader -->
-<div id="live-p" class="sr" aria-live="polite" aria-atomic="true"></div>
-<div id="live-a" class="sr" aria-live="assertive" aria-atomic="true"></div>
 </main>
 <aside id="scope" aria-label="Live LCD" hidden>
   <div id="scopeBar"><span id="scopeTitle">LIVE LCD</span><button id="closeLCD" type="button" aria-label="Close enlarged screen">×</button></div>
@@ -671,74 +639,6 @@ function drawLights(b, k, db = 0, dk = 0) {
   BLACK_K.forEach((i) => lightName(keys[i], !!(k & (1 << i)), now));
 }
 
-// ---------------------------------------------------------------- the screen in words (fm1-reader)
-// The firmware tells a reader what its screen shows (fm1-reader's PROTOCOL.md: SysEx F0 7D 53 52 cmd ... F7). Here
-// the reader is this page: HELLO every 2 s through the emulator (web_sysex), SAY frames back (web_said_buf), put in
-// words with fm1-reader's words.js and the app's words file, then read by the computer's screen reader (a live region)
-const SR_HELLO = [0x7d, 0x53, 0x52, 1, 1], SR_BYE = [0x7d, 0x53, 0x52, 2], SR_WHERE = [0x7d, 0x53, 0x52, 3];
-const speakMode = () => document.querySelector('input[name="speak"]:checked').value;
-if (prefs.speakOpen) $("speak").open = true;
-$("speak").addEventListener("toggle", () => { prefs.speakOpen = $("speak").open; savePrefs(); });
-if (["sr", "off"].includes(prefs.speak)) document.querySelector(`input[name="speak"][value="${prefs.speak}"]`).checked = true;
-let helloTimer = null, heard = false, said = false, words = [], wordsReady = null, chain = Promise.resolve();
-let spoken = (s) => s, last = null, liveFlip = false;
-
-function sysex(bytes) { send({ type: "sysex", bytes }); }
-function readerOn() {
-  if (!node || helloTimer || speakMode() === "off") return;
-  heard = said = false;
-  sysex(SR_HELLO);
-  helloTimer = setInterval(() => sysex(SR_HELLO), 2000);
-}
-function readerOff() {
-  if (!helloTimer) return;
-  clearInterval(helloTimer);
-  helloTimer = null;
-  sysex(SR_BYE);
-  $("where").disabled = $("again").disabled = true;
-  $("said").textContent = "";
-}
-function loadWords() { return Promise.resolve([]); }
-function speak(text, now, keep) {
-  last = { text, now, keep };
-  $("said").textContent = text;
-  $("again").disabled = false;
-  if (speakMode() === "sr") {
-    // the same words twice in a row are not read again by some screen readers: alternate the text
-    liveFlip = !liveFlip;
-    (now || keep ? $("live-a") : $("live-p")).textContent = text + (liveFlip ? "" : " ");
-  }
-}
-function onSaid(bytes) {
-  for (let i = 0; i < bytes.length; i++) {
-    if (bytes[i] !== 0xf0) continue;
-    const end = bytes.indexOf(0xf7, i);
-    if (end < 0) break;
-    const f = bytes.subarray(i + 1, end);
-    i = end;
-    if (f[0] !== 0x7d || f[1] !== 0x53 || f[2] !== 0x52) continue;
-    const str = (d) => String.fromCharCode(...d.filter((b) => b < 128));
-    if (f[3] === 1 && !heard) {                                     // HELLO: the name, and the words file's link
-      heard = true;
-      const [name, link = ""] = str(f.subarray(5)).split("\0");
-      wordsReady = loadWords(link).then((w) => { words = w; });
-      $("where").disabled = false;
-      // the first HELLO brings the whole screen by itself; if it doesn't come, ask for it
-      setTimeout(() => { if (!said && helloTimer) sysex(SR_WHERE); }, 400);
-    } else if (f[3] === 16) {                                       // SAY: flags, the screen's text
-      said = true;
-      const flags = f[4], screen = str(f.subarray(5));
-      chain = chain.then(() => wordsReady).then(() => speak(spoken(screen, words), !!(flags & 1), !!(flags & 2)));
-    }
-  }
-}
-document.querySelectorAll('input[name="speak"]').forEach((r) => r.addEventListener("change", () => {
-  prefs.speak = speakMode(); savePrefs();
-  if (speakMode() === "off") readerOff(); else readerOn();
-}));
-$("where").addEventListener("click", () => sysex(SR_WHERE));
-$("again").addEventListener("click", () => last && speak(last.text, true, last.keep));
-
 // ---------------------------------------------------------------- storage
 function loadStore() {
   try {
@@ -783,7 +683,6 @@ async function switchOn() {
           if (m.fb) drawScreen(m.fb);
           drawLights(m.buttons, m.keys, m.dimButtons, m.dimKeys);
           if (m.dimOp !== undefined) document.documentElement.style.setProperty("--dimop", m.dimOp);   // APP_DIM_LEVELS
-          if (m.said) onSaid(m.said);
           window.emuLast = m;
           if (m.load !== undefined) cpu.textContent = `{{NAME}} uses ${m.load}% of this computer's time`;
           if (m.store) saveStore(m.store);
@@ -810,7 +709,6 @@ async function switchOn() {
     document.body.classList.add("live");
     status.textContent = gain.gain.value ? "On air" : "Muted";
     syncButtons(); syncKeys();
-    readerOn();
     knobs.SELECT.hit.focus({preventScroll:true});                  // the switch is gone: on to the panel
   } catch (err) {
     if (ac) await ac.close().catch(() => {});
