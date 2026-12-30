@@ -1,6 +1,6 @@
 # Radio Farshore
 
-**[▶ Play Online](https://xiaolongmu.github.io/fm1-radio-farshore/#play)**　 ·　 [Install Firmware](https://xiaolongmu.github.io/fm1-radio-farshore/#install)　 ·　 [Download .fwsc](https://xiaolongmu.github.io/fm1-radio-farshore/firmware/radio-farshore-0.1.0.fwsc)　 ·　 [User Manual](#first-listen)
+**[▶ Play Online](https://xiaolongmu.github.io/fm1-radio-farshore-site/#play)**　 ·　 [Install Firmware](https://xiaolongmu.github.io/fm1-radio-farshore-site/#install)　 ·　 [Download .fwsc](https://xiaolongmu.github.io/fm1-radio-farshore-site/firmware/radio-farshore-0.1.0.fwsc)　 ·　 [User Manual](#first-listen)
 
 **Beta 0.1.0** · [Download the offline player, installer and illustrated manual](https://github.com/xiaolongmu/fm1-radio-farshore/raw/refs/heads/main/docs/index.html). Save the HTML file and open it in a desktop browser. No hardware is needed to listen.
 
