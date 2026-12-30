@@ -110,7 +110,7 @@ Try **SOS**. Tap three times, pause, hold three times, pause, then tap three tim
 
 ## Browser controls
 
-- Click the screen or **Enlarge LCD** for a larger live view. Drag its title bar to keep the controls in reach. Press **Esc** to close it. On small screens, the built-in display may show a reduced preview.
+- Click the screen or **Enlarge LCD** for a larger live view. Drag its title bar to keep the controls in reach. Press **Esc** to close it. The built-in screen scales with the panel. The enlarged view uses the original LCD pixels.
 
 - Drag a knob vertically or scroll over it. Click **Previous preset** or **Next preset** to step between fixed stations. Click a station row from a receiver view to go straight to it.
 - The label below the scale shows the **current** antenna. The antenna button names the **other** one. It turns orange when switching would improve reception and works on every page.

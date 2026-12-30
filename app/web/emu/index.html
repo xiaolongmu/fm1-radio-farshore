@@ -26,13 +26,16 @@ h1 { font: 700 2rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0
 header p { margin: 0; color: var(--muted); }
 header nav { margin-left: auto; display: flex; gap: 1rem; }
 a { color: var(--accent); }
-.device { position: relative; width: 100%; min-width: 0; aspect-ratio: 1000 / 640; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+/* at phone width the drawn panel keeps its controls 24 px or more (WCAG 2.5.8): it keeps a minimum width and
+   scrolls sideways in its own box, not the page */
+.devicebox { overflow-x: auto; overscroll-behavior-x: contain; }
+.device { position: relative; width: 100%; min-width: 560px; aspect-ratio: 1000 / 640; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .device svg { pointer-events: none; }
 .hit { position: absolute; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
 .hit.knob { cursor: ns-resize; border-radius: 50%; }
 .hit:focus-visible { outline: 3px solid #ffb48a; outline-offset: 2px; box-shadow: 0 0 0 6px #1b1d20; }
 .device svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.device canvas { position: absolute; left: 29.5%; top: 11%; width: 20%; aspect-ratio: 1; background: #000; }
+.device canvas { position: absolute; left: 31.8%; top: 9.6875%; width: 20%; height: 31.25%; background: #000; border-radius: 2px; }
 .ctl { cursor: pointer; }
 .ctl.knob { cursor: ns-resize; }
 .held .btnface, .held .keyface { stroke: #f28a5a; stroke-width: 3; }
@@ -88,12 +91,13 @@ header svg {width:clamp(40px,4.4vw,58px);flex:none;color:#c4512a}
 .model {margin-left:auto;text-align:right}
 .model small {display:block;color:var(--muted);margin-top:6px;font-size:11px}
 .rig {display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,29%);gap:3.6%;margin:30px 0 22px}
-#panel {filter:drop-shadow(0 8px 6px #382b171f)}
+.devicebox {filter:drop-shadow(0 12px 10px #382b171f);scrollbar-width:thin}
+.device {min-width:0}
 .start {background:#10171940}
 .start button {background:#ff8148;border-radius:6px;color:#241e17;box-shadow:0 3px 0 #984218,0 8px 28px #0006;
 font:bold 17px Arial,sans-serif;padding:16px 32px}
 .start button:hover {background:#ff9d6c}
-#screen {box-shadow:0 0 0 var(--rim,8px) #111214;cursor:zoom-in}
+#screen {cursor:zoom-in}
 #screen,#largeLCD {image-rendering:pixelated}
 #scope {position:fixed;z-index:5;background:#20262a;color:#fff8ea;padding:0 10px 10px;
   border-radius:12px;box-shadow:0 12px 42px #10181f55;user-select:none}
@@ -102,10 +106,6 @@ font:bold 17px Arial,sans-serif;padding:16px 32px}
 #closeLCD {font:22px Arial,sans-serif;background:none;color:inherit;border:0;width:40px;height:40px;margin-right:-8px}
 #largeLCD {display:block;background:black}
 #zoom:disabled {display:none}
-@media(min-width:1100px) and (max-width:1280px) {
-  body {padding-inline:clamp(12px,calc((100vw - 1076px)/2),3vw)}
-  .rig {grid-template-columns:minmax(780px,1fr) minmax(0,1fr);gap:2%}
-}
 #receiver {border-top:4px solid var(--ink);min-width:0}
 #readout {display:flex;align-items:center;gap:12px;padding:13px 0 9px}
 #frequency {font:bold clamp(36px,3.5vw,54px)/1 var(--mono);letter-spacing:-.06em}
@@ -148,7 +148,7 @@ button:disabled {opacity:.55;cursor:default}
 .notes b {font: bold 14px var(--mono);color:var(--accent);margin-right:8px}
 .speak {background:none;border:0;padding:0;margin-top:24px;color:var(--muted)}
 .speak summary h2 {font:14px Arial,sans-serif}
-@media(max-width:980px), (max-width:1099px) and (max-resolution:1.15dppx) {
+@media(max-width:980px) {
   .rig {grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20px}
  #receiver {border-top-width:1px}
  #list {display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
@@ -159,6 +159,7 @@ button:disabled {opacity:.55;cursor:default}
  h1 {font-size:clamp(20px,5.8vw,28px)} .model {font-size:10px;letter-spacing:0} body>header {padding:18px 0;gap:7px}
  .notes,#list {grid-template-columns:1fr} .notes {gap:14px}
  .turn {display:block;font-size:13px;margin:10px 0}
+ .device {min-width:0}
  .bar {gap:7px;font-size:13px}
 }
 </style>
@@ -273,7 +274,7 @@ const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY) |
 const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private window */ } };
 
 // ---------------------------------------------------------------- the panel (a picture: aria-hidden)
-const svg = $("panel"), panel = fm1Panel(svg, { wideLCD: true });
+const svg = $("panel"), panel = fm1Panel(svg);
 const knobs = panel.knobs, buttons = panel.buttonsByLabel, keys = panel.keys;
 
 // ---------------------------------------------------------------- the controls
@@ -553,16 +554,15 @@ addEventListener("blur", letGoKeys);
 controls.addEventListener("focusout", (e) => { if (!controls.contains(e.relatedTarget)) letGoKeys(); });
 
 // ---------------------------------------------------------------- screen and lights
-// Keep the framebuffer untouched. Snap both the origin and the display size
-// to physical pixels, including fractional Windows scaling and browser zoom.
+// CSS sizes the built-in screen with the panel. Only the floating LCD
+// uses an integer scale in physical pixels, directly from the 240px frame.
 const lcd = document.createElement("canvas");
 lcd.width = lcd.height = 240;
 const lctx = lcd.getContext("2d"), img = lctx.createImageData(240, 240);
 const screenEl = $("screen"), scope = $("scope"), largeLCD = $("largeLCD");
 function paint(canvas) {
   const ctx = canvas.getContext("2d");
-  // On a narrow phone, average into an exact half-size preview if possible.
-  ctx.imageSmoothingEnabled = canvas.width < 240;
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(lcd, 0, 0, canvas.width, canvas.height);
 }
 function blitScreen() {
@@ -588,15 +588,11 @@ function moveScope(x, y) {
   scope.style.top = snap(y, innerHeight - scope.offsetHeight - 12, largeLCD.offsetTop) + "px";
 }
 function fitScreen() {
-  const r = devicePixelRatio || 1, rect = device.getBoundingClientRect();
-  // The space between the left controls and the right tray is 308 SVG units.
-  const room = Math.floor(rect.width * .308 * r);
-  const n = room >= 240 ? 240 * Math.floor(room / 240) : Math.max(1, Math.min(120, room));
-  sizeLCD(screenEl, n, r);
-  const origin = (edge, center) => (snapLCD(edge + center - n/(2*r), r) - edge) + "px";
-  screenEl.style.left = origin(rect.left, rect.width*.395);
-  screenEl.style.top = origin(rect.top, rect.height*170/640);
-  screenEl.style.setProperty("--rim", Math.min(rect.width*.009, n/r*.08) + "px");
+  const r = devicePixelRatio || 1;
+  // Supersample the backing store only. Never set the inline CSS dimensions.
+  const px = screenEl.getBoundingClientRect().width * r;
+  const n = 240 * Math.max(1, Math.ceil(px / 240 - .001));
+  if (screenEl.width !== n) screenEl.width = screenEl.height = n;
   if (!scope.hidden) {
     const limit = Math.max(1, Math.min(innerWidth-48, innerHeight-80));
     const scale = Math.max(1, Math.floor(Math.min(500, limit)*r / 240));
@@ -613,7 +609,7 @@ function watchDPR() {
   }, {once:true});
 }
 watchDPR();
-new ResizeObserver(fitScreen).observe(device);
+new ResizeObserver(fitScreen).observe(screenEl);
 addEventListener("resize", fitScreen);
 function toggleLCD() {
   if ($("zoom").disabled) return;
