@@ -65,12 +65,12 @@ Before public deployment, check the firmware ID, musical sources, site
 links, hardware installation and recovery. Serve the web player over HTTPS.
 Do not deploy the compiler object directories under app/build/emu/.
 
-## Private USB installer
+## Beta USB installer
 
 Use the app-specific builder below for Radio Farshore. It embeds the versioned
 package, checks its identity and includes fm1-base's Web MIDI updater. The
 development package without a version suffix is not used. Match the version
-in app/fm1.toml and keep the temporary identity private.
+in app/fm1.toml before packaging.
 
 ~~~sh
 python -X utf8 base/tools/build.py app --release 0.1.0
@@ -96,6 +96,7 @@ clean output directory for distribution. Legacy emu/ and install/ links
 redirect to the matching tab.
 
 ~~~sh
+python -m pip install Markdown==3.8.2
 python -X utf8 app/web/installer.py --site
 node app/web/installer_test.cjs --tabs
 python -m http.server 8766 --bind 127.0.0.1 --directory app/build/site
@@ -103,3 +104,16 @@ python -m http.server 8766 --bind 127.0.0.1 --directory app/build/site
 
 Verify installation, restoration and interruption recovery on a real FM-1
 before publication. This snapshot has only been tested against mock Web MIDI.
+
+## Staging the website
+
+After the browser and versioned firmware builds, run
+`python -X utf8 app/web/installer.py --pages` to refresh docs/ for GitHub
+Pages. The site includes the beta firmware, its checksum, license notices
+and an offline HTML entry point. The user manual is rendered from README.md,
+from First listen through the section before Development. Regenerate the
+site after editing those instructions or changing the firmware version.
+
+Compare docs/index.html with app/build/Radio-Farshore.html and verify the
+firmware against docs/firmware/SHA256SUMS before sharing. GitHub Pages can
+serve the docs/ directory on main. Staging the files does not enable Pages.

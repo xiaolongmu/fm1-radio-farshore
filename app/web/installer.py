@@ -47,7 +47,24 @@ def build():
     return out, package, meta
 
 
-def combined(installer):
+def guide(package, version):
+    """Use the same instructions and illustrations online and offline."""
+    import markdown
+    readme = (BASE.parent / "README.md").read_text(encoding="utf-8")
+    text = readme[readme.index("## First listen"):readme.index("## Development")]
+    screens = next(line for line in readme.splitlines() if line.startswith("![Analog receiver]"))
+    text = text.replace("## Listening\n", f"## Listening\n\n{screens}\n")
+    html = markdown.markdown(text, extensions=["tables", "toc", "sane_lists"])
+    html = html.replace(' id="', ' id="manual-').replace('href="#', 'href="#manual-')
+    for image in (APP / "docs/img").glob("*.png"):
+        data = base64.b64encode(image.read_bytes()).decode()
+        html = html.replace(f'src="app/docs/img/{image.name}"', f'src="data:image/png;base64,{data}"')
+    template = (APP / "web/guide.html").read_text(encoding="utf-8")
+    return (template.replace("{{PACKAGE}}", package.name)
+            .replace("{{VERSION}}", version).replace("{{MANUAL}}", html))
+
+
+def combined(installer, package, version):
     """Mount the standalone installer in a scoped panel beside the live player."""
     from offline import player_html
     web = APP / "web"
@@ -57,6 +74,7 @@ def combined(installer):
     panel = html[html.index("<main>"):html.index('<script type="module">')]
     module = html[html.index('<script type="module">'):html.index("</body>")]
     tabs = (web / "tabs.html").read_text(encoding="utf-8")
+    tabs += guide(package, version)
     script = (web / "tabs.js").read_text(encoding="utf-8")
     extra = f"""
 <div id="install-view" role="tabpanel" aria-labelledby="install-tab" hidden></div>
@@ -84,11 +102,11 @@ main,footer{{width:100%;max-width:1240px}}
     return out
 
 
-def site():
+def site(output=None):
     """Refresh generated site files without publishing."""
     installer, package, meta = build()
-    entry = combined(installer)
-    output = APP / "build/site"
+    entry = combined(installer, package, meta["version"])
+    output = output or APP / "build/site"
     output.mkdir(exist_ok=True)
     shutil.copyfile(entry, output / "index.html")
     for folder, tab in (("install", "install"), ("emu", "play")):
@@ -115,7 +133,11 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", action="store_true", help="also refresh the app/build/site directory")
-    if parser.parse_args().site:
+    parser.add_argument("--pages", action="store_true", help="stage the static site in docs/ for GitHub Pages")
+    args = parser.parse_args()
+    if args.pages:
+        site(BASE.parent / "docs")
+    elif args.site:
         site()
     else:
         build()

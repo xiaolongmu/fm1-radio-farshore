@@ -594,7 +594,7 @@ function toggleLCD() {
 }
 for (const el of [screenEl, $("zoom"), $("closeLCD")]) el.addEventListener("click", toggleLCD);
 addEventListener("keydown", e => {
-  if (scope.getClientRects().length && e.key === "Escape") {
+  if (!document.querySelector("#manual-dialog[open]") && scope.getClientRects().length && e.key === "Escape") {
     e.stopPropagation();
     toggleLCD();
   }

@@ -1,0 +1,30 @@
+<style>
+#resources {display:flex;align-items:center;gap:20px;margin:0 0 0 10px}
+#resources a,#resources button {font:700 14px Arial,sans-serif;color:#253137;text-decoration:none;background:none;border:0;padding:10px 0}
+#resources a:hover,#resources button:hover,#manual-dialog a {color:#a73e1e;text-decoration:underline;text-underline-offset:4px}
+#resources a[aria-disabled]{opacity:.45}
+#manual-dialog {width:min(960px,94vw);height:88dvh;max-height:92vh;background:#faf7ef;color:#202c31;padding:0;border:1px solid #aca89b;border-radius:12px;box-shadow:0 24px 80px #0004;overflow:hidden}
+#manual-dialog[open]{display:flex;flex-direction:column}
+#manual-dialog::backdrop{background:#151b21aa}
+#guideTitle {display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:#202c31;color:#faf7ef;font-weight:bold}
+#guideTitle button {background:none;border:1px solid #879397;color:inherit;padding:6px 14px;border-radius:5px}
+#manual-dialog article {padding:10px clamp(16px,4vw,48px) 40px;overflow:auto;overscroll-behavior:contain;font:16px/1.55 Arial,sans-serif}
+#manual-dialog h2 {font:900 26px Arial,sans-serif;letter-spacing:-.035em;border-top:1px solid #ccc5b6;padding-top:18px;margin:30px 0 12px;scroll-margin-top:10px}
+#manual-dialog h2:first-child {border:none;margin-top:0}
+#manual-dialog h3 {color:#a73e1e;margin:24px 0 6px}
+#manual-dialog img {width:min(30%,240px);image-rendering:pixelated}
+#manual-dialog table {width:100%;border-collapse:collapse;font-size:15px}
+#manual-dialog th,#manual-dialog td {text-align:left;vertical-align:top;border-bottom:1px solid #d3cfc3;padding:8px}
+#manual-dialog th {background:#eee9dd}
+#manual-dialog li {margin:6px 0}
+@media(max-width:900px){#resources{width:100%;margin:0;justify-content:center;gap:32px}body>header{row-gap:6px;padding-bottom:10px}}
+@media(max-width:560px){#manual-dialog img{width:47%}#manual-dialog table{font-size:13px}#manual-dialog td,#manual-dialog th{padding:6px 3px;overflow-wrap:anywhere}}
+</style>
+<nav id="resources" aria-label="Resources">
+<a id="download-package" aria-disabled="true" download="{{PACKAGE}}" title="Download FM-1 firmware v{{VERSION}}">↓ Download</a>
+<button type="button" id="open-guide" aria-haspopup="dialog">User Manual</button>
+</nav>
+<dialog id="manual-dialog" aria-labelledby="guideName">
+<div id="guideTitle"><span id="guideName">Radio Farshore · User Manual</span><button type="button" id="close-guide" autofocus>Close</button></div>
+<article tabindex="0">{{MANUAL}}</article>
+</dialog>

@@ -30,7 +30,28 @@
     e.preventDefault();
     select(e.key === "End" || (e.key !== "Home" && !play.hidden), true);
   };
-  const route = () => select(location.hash === "#install");
+  const guide = get("manual-dialog");
+  const openGuide = () => {
+    if (guide.open || get("play-tab").disabled || host.shadowRoot.getElementById("review").open) return;
+    guide.showModal();
+    guide.querySelector("article").scrollTop = 0;
+  };
+  get("open-guide").onclick = openGuide;
+  get("close-guide").onclick = () => guide.close();
+  guide.addEventListener("close", () => {
+    if (location.hash === "#manual") history.replaceState(null, "", play.hidden ? "#install" : "#play");
+  });
+  guide.addEventListener("click", e => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    e.preventDefault();
+    guide.querySelector(link.hash)?.scrollIntoView();
+  });
+  const route = () => {
+    if (location.hash === "#manual") return openGuide();
+    guide.close();
+    select(location.hash === "#install");
+  };
   addEventListener("hashchange", route);
   route();
 })();

@@ -196,7 +196,13 @@ $('hash').textContent = meta.sha256;
 refresh();
 try {
   if (!window.isSecureContext || !crypto.subtle) throw new Error('Use HTTPS, localhost or the offline installer in Chrome or Edge.');
-  radio = await validate(Uint8Array.from(atob(embedded), c => c.charCodeAt(0)), false);
+  const bytes = Uint8Array.from(atob(embedded), c => c.charCodeAt(0));
+  radio = await validate(bytes, false);
+  const download = document.getElementById('download-package');
+  if (download) {
+    download.href = URL.createObjectURL(new Blob([bytes], {type:'application/octet-stream'}));
+    download.removeAttribute('aria-disabled');
+  }
   $('integrity').textContent = 'Verified';
   if (!navigator.requestMIDIAccess) status('Web MIDI unavailable', 'Open this installer in desktop Chrome or Edge.', 'bad');
   else status('Ready to connect', 'Connect one FM-1 by USB, then check the device.', 'good');

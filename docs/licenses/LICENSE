@@ -1,0 +1,19 @@
+Radio Farshore
+==============
+
+The application source in app/ is provided under MPL-2.0, except where
+another notice applies and excluding the musical works described below.
+See LICENSES/MPL-2.0.txt. Preserve the existing per-file notices.
+
+engine/ and app/dsp/ are derived from Shan-Sherif's port of CHIMERA
+by Jameson Hodge. See LICENSES/MIT-CHIMERA.txt and LICENSES/MIT.txt.
+The CMU dictionary entries have their own notice in engine/ch_dict_data.h
+and LICENSES/CMUdict.txt.
+
+The vendored fm1-base and felucca-bsp trees retain their original notices.
+See base/LICENSING.md and base/bsp/LICENSING.md for the framework, fonts,
+external SDK components and exceptions.
+
+The code licenses do not grant rights to third-party music, arrangements
+or transcriptions in app/music/station_scores.h and app/music/pixel_scores.h.
+See app/music/SOURCES.md before distributing any build.

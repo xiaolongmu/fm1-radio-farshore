@@ -1,5 +1,9 @@
 # Radio Farshore
 
+**[▶ Play Online](https://xiaolongmu.github.io/fm1-radio-farshore/#play)**　 ·　 [Install Firmware](https://xiaolongmu.github.io/fm1-radio-farshore/#install)　 ·　 [Download .fwsc](https://xiaolongmu.github.io/fm1-radio-farshore/firmware/radio-farshore-0.1.0.fwsc)　 ·　 [User Manual](#first-listen)
+
+**Beta 0.1.0** · [Download the offline player, installer and illustrated manual](https://github.com/xiaolongmu/fm1-radio-farshore/raw/refs/heads/main/docs/index.html). Save the HTML file and open it in a desktop browser. No hardware is needed to listen.
+
 A simulated world radio for the M-VAVE FM-1. Turn the dial through static until a voice, a music box or a short transmission comes into focus. The receiver synthesizes its broadcasts locally. It works offline.
 
 ![Analog receiver](app/docs/img/analog.png) ![Digital spectrum](app/docs/img/digital.png) ![Station dial](app/docs/img/dial-zh.png)
@@ -127,10 +131,20 @@ Use **Play** and **Install** at the top of the page. Switching to Install pauses
 - With keyboard shortcuts enabled and the virtual panel focused, use **Q W E R T Y U I** for the first eight white keys, **Z / X** for OCT − / +, **Esc** for HOME and **O** for REC. On ENV or LFO, **Q / W** choose the rod or loop.
 - On a phone, turn sideways for larger controls. In portrait, use the station list and the two switch buttons below the dial.
 
+### Restore the original firmware
+
+Back up your work before changing firmware. Radio Farshore cannot read your other firmware’s projects or make a backup. Installing or restoring firmware can overwrite saved data.
+
+1. Download an original FM-1 V15 or V16 package from [M-VAVE](https://www.m-vave.com/download).
+2. Open **Install** in desktop Chrome or Edge. Connect one powered FM-1 and expand **Restore M-VAVE firmware**.
+3. Select the original package. Check the detected version and device before confirming. Keep the cable connected until the restart is verified.
+
+If the restart cannot be confirmed, check the display and reconnect to read the firmware ID. Include your browser, previous firmware, and the last message in **Connection help & log** when reporting an issue.
+
 ## Development
 
-This is a private development snapshot. The device ID is provisional.
-The site and installer URLs in the metadata are deployment targets.
+This beta uses firmware ID `FM-1_099000100`. For test feedback, include the station, the control you used and what you heard or saw. Please keep this test build within the test group.
+
 See [build and test notes](BUILD.md), [music inventory](app/music/SOURCES.md)
 and [license notices](LICENSE).
 

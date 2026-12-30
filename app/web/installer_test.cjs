@@ -66,6 +66,16 @@ function mockMidi() {
       const state = (name, timeout=5000) => p.waitForFunction(n =>
         document.getElementById('install-view').shadowRoot.getElementById('state').textContent === n, name, {timeout});
       await state('Ready to connect');
+      assert(await p.evaluate(()=>{
+        const ids = [...document.querySelectorAll('[id]')].map(el=>el.id);
+        return ids.length===new Set(ids).size && document.documentElement.scrollWidth<=innerWidth;
+      }));
+      const [download] = await Promise.all([p.waitForEvent('download'), p.click('#download-package')]);
+      assert.deepEqual(fs.readFileSync(await download.path()), fs.readFileSync(path.join(dir,download.suggestedFilename())));
+      await p.click('#open-guide');
+      await p.click('#manual-dialog a[href="#manual-world-time-zones"]');
+      assert(await p.evaluate(()=>document.querySelector('#manual-dialog article').scrollTop > 0));
+      await p.keyboard.press('Escape');
       await p.click('#go');
       await p.waitForSelector('body.live');
       await p.click('#list button:nth-child(6)');
@@ -101,6 +111,13 @@ function mockMidi() {
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await p.click('#play-tab');
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await p.goto(pathToFileURL(path.join(dir,'site/index.html')).href+'#manual');
+      await p.waitForSelector('#manual-dialog[open]');
+      await p.waitForFunction(()=>[...document.querySelectorAll('#manual-dialog img')].every(i=>i.naturalWidth>0));
+      assert.equal(await p.locator('#manual-dialog img').count(),9);
+      assert(await p.evaluate(()=>document.querySelector('#manual-dialog article').scrollWidth<=document.querySelector('#manual-dialog article').clientWidth));
+      await p.screenshot({path:path.join(dir,'manual-mobile.png')});
+      await p.click('#close-guide');
       assert.deepEqual(errors,[]);
       console.log('PASS: tabs, audio, preset, LCD, mock install lock, mobile, deep link');
       return;
