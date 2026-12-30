@@ -1,6 +1,6 @@
 # Radio Farshore
 
-**[▶ Play Online](https://xiaolongmu.github.io/fm1-radio-farshore-site/#play)**　 ·　 [Install Firmware](https://xiaolongmu.github.io/fm1-radio-farshore-site/#install)　 ·　 [Download .fwsc](https://xiaolongmu.github.io/fm1-radio-farshore-site/firmware/radio-farshore-0.1.0.fwsc)　 ·　 [User Manual](#first-listen)
+**[▶ Play Online](https://xiaolongmu.github.io/fm1-radio-farshore/#play)**　 ·　 [Install Firmware](https://xiaolongmu.github.io/fm1-radio-farshore/#install)　 ·　 [Download .fwsc](https://xiaolongmu.github.io/fm1-radio-farshore/firmware/radio-farshore-0.1.0.fwsc)　 ·　 [User Manual](#first-listen)
 
 **Beta 0.1.0** · [Download the offline player, installer and illustrated manual](https://github.com/xiaolongmu/fm1-radio-farshore/raw/refs/heads/main/docs/index.html). Save the HTML file and open it in a desktop browser. No hardware is needed to listen.
 
@@ -143,7 +143,7 @@ If the restart cannot be confirmed, check the display and reconnect to read the 
 
 ## Development
 
-This beta uses firmware ID `FM-1_099000100`. For test feedback, include the station, the control you used and what you heard or saw. Please keep this test build within the test group.
+This beta uses firmware ID `FM-1_099000100`. For test feedback, include the station, the control you used and what you heard or saw. This is a beta build. Back up your data before testing on hardware.
 
 See [build and test notes](BUILD.md), [music inventory](app/music/SOURCES.md)
 and [license notices](LICENSE).

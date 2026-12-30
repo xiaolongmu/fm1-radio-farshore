@@ -115,5 +115,5 @@ from First listen through the section before Development. Regenerate the
 site after editing those instructions or changing the firmware version.
 
 Compare docs/index.html with app/build/Radio-Farshore.html and verify the
-firmware against docs/firmware/SHA256SUMS before sharing. GitHub Pages can
-serve the docs/ directory on main. Staging the files does not enable Pages.
+firmware against docs/firmware/SHA256SUMS before sharing. GitHub Pages serves
+the docs/ directory on main. Pushing changes there updates the public site.
